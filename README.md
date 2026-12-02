@@ -1,17 +1,18 @@
 ```
-Agreed: FastCGI first, no token work.
+While the parity check runs:
 
-1. Plan the FastCGI rollout following .claude/rules/fastcgi-migration.md:
-   - Check that every frontend call works against ai-marketplace.fcgi on dev
-     (all GET endpoints plus the main write flows), with Kerberos still required.
-   - Show me the VITE_USE_FASTCGI change and the rollout steps before applying them.
-2. Cold workers: read the Apache FastCGI config on dev and propose settings that
-   keep a minimum number of workers warm. Explain the memory/process trade-off.
-   Don't apply them yet.
-3. Write down how to repeat these measurements on prod, but don't run anything on prod.
-4. Update CLAUDE.md: plain CGI measured at ~2.1 s per request on dev, not 80–150 ms.
-5. Don't fix the unreachable JWT branch (auth.py:289) now. Write a short issue
-   description I can file separately.
+1. Read the handler for /api/v1/debug/apache-headers (read only, don't call it). Tell me:
+   - what it returns (all headers? which ones? REMOTE_USER?)
+   - whether it's limited to dev, admins, or a config flag, or is open
+   - whether it's registered on prod
+   If it can echo Authorization, Cookie or X-SkillHub-Auth, flag it as a
+   security issue and draft a short issue description. Don't fix it yet.
 
-Stop after the plan for 1 and 2 and wait for my go-ahead.
+2. For the routes skipped because they need real ids (submissions, merge requests, etc.),
+   get ids from their GET list endpoints on dev and add them to the parity check as a
+   second pass after the current run. Still GET only, same rules: no bodies stored or
+   printed.
+
+3. When it finishes, report: routes compared, matches, mismatches (route + what differed),
+   routes still skipped and why.
 ```
