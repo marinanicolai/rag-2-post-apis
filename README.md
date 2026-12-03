@@ -1,14 +1,18 @@
 ```
-Real results from prod (read-only query, curl user_agent filter):
-- 2026-12-02 11:00 EST hour: 39 rows (11:41:14 to 11:59:59)
-- 2026-12-02 12:00 EST hour: 57 rows (12:00:04 to 12:09:27)
-Total: 96 AUTH_SUCCESS rows, 2 Dec 11:41–12:09 EST.
+Back to the original task: the API response must show how the user was authenticated
+(KERBEROS, TOKEN, or FAILED). Speed is handled by FastCGI, so this is about the response.
 
-Update the note:
-1. Replace "about 95" with "96" and add the exact window (2 Dec, 11:41–12:09 EST).
-2. In the credentials section, add: dev's database login can also read the prod schema
-   (ai_marketplace), because dev and prod are schemas in the same database. So even
-   after the .env fix, dev credentials still have read access to prod data.
-   Ask whether that's intended.
-Show me the final note.
+Part A only, on a new branch from main:
+1. Fix the resolver in enforce_auth (auth.py) so the order is Kerberos → token → FAILED,
+   and the JWT branch (line ~289) is reachable.
+2. Add an after_request hook that sets X-Auth-Method: KERBEROS or TOKEN on every
+   authenticated response.
+3. FAILED returns 401 with {"detail": "...", "authStatus": "FAILED",
+   "reason": "no_credentials | token_expired | token_invalid | token_revoked"}.
+4. Tokens accepted only on a TOKEN_ENDPOINTS allowlist of GET routes. Admin analytics
+   routes stay Kerberos-only. Public endpoints must validate a token if one is sent.
+5. Tests for each state: Kerberos → KERBEROS; valid token, no REMOTE_USER → TOKEN;
+   expired/tampered/revoked token → 401 FAILED; token on a non-allowlisted or POST
+   route → 401.
+No .htaccess change. Show me the plan and the list of allowlisted routes before writing code.
 ```
