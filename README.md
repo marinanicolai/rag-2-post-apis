@@ -1,5 +1,5 @@
 ```
-SELECT current_database(), inet_server_addr(), current_user;
+PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL"
 ```
 ```
 SELECT count(*) FROM ai_marketplace.users;
