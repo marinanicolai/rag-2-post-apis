@@ -1,5 +1,5 @@
 ```
-PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL"
+history | grep -iE "DATABASE_URL=|source|export|\.env"
 ```
 ```
 SELECT count(*) FROM ai_marketplace.users;
