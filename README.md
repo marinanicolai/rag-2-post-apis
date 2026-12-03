@@ -1,5 +1,19 @@
 ```
-Apply these review fixes to C:\Users\M3MXN08\Documents\ai-marketplace-ops\inspect_weblogs.py, test it again on fake logs, and give me the new SHA-256 hash. Also add these run instructions to the audit note, for the server owner:
-sha256sum inspect_weblogs.py
-sudo nice -n 19 ionice -c3 python3 -I -B inspect_weblogs.py
+SELECT current_database(), inet_server_addr(), current_user;
+```
+```
+SELECT count(*) FROM ai_marketplace.users;
+```
+```
+SELECT date_trunc('hour', created_at) AS hour,
+       count(*) AS n,
+       min(created_at) AS first_row,
+       max(created_at) AS last_row
+FROM ai_marketplace.audit_log
+WHERE event_type = 'AUTH_SUCCESS'
+  AND actor_id = (SELECT id FROM ai_marketplace.users WHERE username = 'm3mxn08')
+  AND created_at >= '2026-12-02 00:00:00+00'
+  AND created_at <  '2026-12-04 00:00:00+00'
+  AND metadata->>'user_agent' LIKE 'curl/%'
+GROUP BY 1 ORDER BY 1;
 ```
