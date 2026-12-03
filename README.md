@@ -1,18 +1,26 @@
 ```
-Attached: filtered Apache access-log lines from s1 and s2, plus the oldest log file dates.
+AI need the Apache access-log check run on the web servers (fwebprod and the other server
+behind the s1/s2 load balancer), not my laptop. Build a job for it.
 
-1. s*-dev-fcgi.txt: list each distinct user and IP that called dev's .fcgi,
-   with first/last time and request count. Tell me if anyone besides m3mxn08 appears.
-2. s*-debug-route.txt: list every call to /api/v1/debug/apache-headers on prod
-   (/ai-marketplace/, not -dev): who, when, status code.
-3. s*-log-range.txt: tell me how far back the logs go, so I can say what window
-   this check covers.
+1. Find the route. Look for an existing way this repo/team runs commands on the web hosts:
+   the "arc-server inspect job" you mentioned earlier, Salt from salt1, or a GitLab CI job
+   that targets those hosts. Tell me which one you'll use and why, and confirm both hosts
+   it will hit (s1 and s2). Don't invent new access or credentials.
 
-Then update the audit note: replace "I haven't checked who else called it" with the result
-and the date range covered. Don't quote full log lines in the note.
-```
-```
-sudo zgrep -h "ai-marketplace-dev/ai-marketplace.fcgi" /var/log/apache2/*access*.log* > s1-dev-fcgi.txt
-sudo zgrep -h "/api/v1/debug/apache-headers" /var/log/apache2/*access*.log* > s1-debug-route.txt
-ls -lt /var/log/apache2/ | tail -3 > s1-log-range.txt
+2. Find the logs. On each host, locate the access logs (apachectl -S or the CustomLog
+   directive). Don't assume /var/log/apache2.
+
+3. The job must be read-only and output only summaries, never raw log lines:
+   a. Calls to dev's .fcgi (ai-marketplace-dev/ai-marketplace.fcgi): per distinct user,
+      count, first and last timestamp. IPs as counts per user only.
+   b. Calls to /api/v1/debug/apache-headers under /ai-marketplace/ (prod, not -dev):
+      per call, user, timestamp, status code. If there are none, say "0 calls".
+   c. Log range: oldest and newest timestamp available on each host.
+   No artifacts kept beyond what's needed. If artifacts are unavoidable, set the shortest
+   expiry. Nothing is written into the repo except the job definition.
+
+4. Show me the job definition and the exact commands it will run before anything executes.
+   Wait for my "run it". After it runs, summarise the results per host and update the
+   audit note: replace "I haven't checked who else called it" with the result and the
+   date range covered.
 ```
