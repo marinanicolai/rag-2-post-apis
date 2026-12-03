@@ -1,21 +1,14 @@
 ```
-export DATABASE_URL="$(grep -E '^DATABASE_URL=' /ai/www/cgi-bin/ai-marketplace-dev/.env | head -1 | cut -d= -f2-)"
-DATABASE_URL="${DATABASE_URL%\"}"; DATABASE_URL="${DATABASE_URL#\"}"; export DATABASE_URL
-PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL"
-```
-```
-SELECT count(*) FROM ai_marketplace.users;
-```
-```
-SELECT date_trunc('hour', created_at) AS hour,
-       count(*) AS n,
-       min(created_at) AS first_row,
-       max(created_at) AS last_row
-FROM ai_marketplace.audit_log
-WHERE event_type = 'AUTH_SUCCESS'
-  AND actor_id = (SELECT id FROM ai_marketplace.users WHERE username = 'm3mxn08')
-  AND created_at >= '2026-12-02 00:00:00+00'
-  AND created_at <  '2026-12-04 00:00:00+00'
-  AND metadata->>'user_agent' LIKE 'curl/%'
-GROUP BY 1 ORDER BY 1;
+Real results from prod (read-only query, curl user_agent filter):
+- 2026-12-02 11:00 EST hour: 39 rows (11:41:14 to 11:59:59)
+- 2026-12-02 12:00 EST hour: 57 rows (12:00:04 to 12:09:27)
+Total: 96 AUTH_SUCCESS rows, 2 Dec 11:41–12:09 EST.
+
+Update the note:
+1. Replace "about 95" with "96" and add the exact window (2 Dec, 11:41–12:09 EST).
+2. In the credentials section, add: dev's database login can also read the prod schema
+   (ai_marketplace), because dev and prod are schemas in the same database. So even
+   after the .env fix, dev credentials still have read access to prod data.
+   Ask whether that's intended.
+Show me the final note.
 ```
